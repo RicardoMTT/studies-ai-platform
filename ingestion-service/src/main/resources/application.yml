@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: ingestion-service
+  # Configuración nativa de Apache Kafka
+  kafka:
+    # Le dice a spring boot donde conectarse al broker, en este caso local
+    bootstrap-servers: localhost:9092
+    producer:
+      # como en este caso la key que se envia es un string, entonces se usa StringSerializer que lo convierte en bytes y esos bytes  son los que viajan por el topic
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      # como en este caso el value es ImageUploadEvent(objeto Java) JsonSerializer lo convierte a string JSON y luego lo convierte a bytes, que son los que viajan por el topic
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+  cloud:
+    azure:
+      storage:
+        blob:
+          # Usa variables de entorno para no subir secretos a GitHub
+          connection-string: ${AZURE_STORAGE_CONNECTION_STRING}
+
+# Variables personalizadas de nuestra aplicación
+azure:
+  storage:
+    container-name: student-notes

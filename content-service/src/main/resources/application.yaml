@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: content-service
+
+  data:
+    mongodb:
+      uri: mongodb://admin:studiesai123@localhost:27017/studiesai_db?authSource=admin
+      database: studiesai_db
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      # el group-id es el identificador del consumer group, kakfa usa esto para gestionar el offset , osea recordar hasta donde llegó a leer del tópico
+      # si hay 2 instancias del content-service con el mismo group-id, entonces kafka repartirá los mensajes entre las 2 instancias
+      # si tuvieran distintto group-id, ambas recibirían todos los mensajes
+      group-id: content-group-1
+
+      auto-offset-reset: earliest # cuando un consumer group arranca y no tiene offset guardado, empieza desde el mensaje más antiguo del tópico.
+      #la key que llega son bytes de string, por eso se usa StringDeserializer para convertirlo a string
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      #el value que llega son bytes de json, por eso se usa JsonDeserializer para convertirlo a json
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+
+server:
+  port: 8082
+
+logging:
+  level:
+    org.springframework.kafka: INFO
+    com.studiesai: DEBUG

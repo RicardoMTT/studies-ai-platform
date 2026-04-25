@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudiesAI — Convierte tus apuntes en conocimiento</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- PANTALLA 1: UPLOAD -->
+<section id="screen-upload" class="screen active">
+    <div class="container">
+        <div class="hero">
+            <h1>📚 StudiesAI</h1>
+            <p class="subtitle">Sube una foto de tus apuntes y conviértelos en flashcards y quizzes al instante</p>
+        </div>
+
+        <div class="card">
+            <div class="upload-zone" id="upload-zone">
+                <input type="file" id="file-input" accept="image/*" hidden>
+                <div class="upload-placeholder" id="upload-placeholder">
+                    <span class="upload-icon">📷</span>
+                    <p>Arrastra tu imagen aquí</p>
+                    <span class="upload-hint">o haz clic para seleccionar</span>
+                </div>
+                <img id="preview-image" class="preview-image hidden" alt="Vista previa">
+                <!-- Botón zoom — aparece solo cuando hay imagen -->
+                <button id="zoom-btn" class="zoom-btn hidden" type="button">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" width="14" height="14">
+                        <circle cx="6.5" cy="6.5" r="4.5"/>
+                        <path d="M10.5 10.5L14 14"/>
+                        <path d="M4.5 6.5h4M6.5 4.5v4"/>
+                    </svg>
+                    Ver en detalle
+                </button>
+            </div>
+
+
+            <!-- Modal de zoom — fuera del upload-zone -->
+            <div id="zoom-modal" class="zoom-modal hidden">
+                <div class="zoom-modal-inner">
+                    <img id="zoom-modal-img" alt="Zoom">
+                </div>
+                <div class="zoom-controls">
+                    <button class="zoom-ctrl" id="zoom-out">&#8722;</button>
+                    <span id="zoom-level">100%</span>
+                    <button class="zoom-ctrl" id="zoom-in">&#43;</button>
+                    <button class="zoom-ctrl" id="zoom-reset">&#8635;</button>
+                    <button class="zoom-close" id="zoom-close">&#8592; Cerrar</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="user-id">Tu nombre de usuario</label>
+                <input type="text" id="user-id" placeholder="ej: juan123" autocomplete="off">
+            </div>
+
+            <button id="btn-upload" class="btn btn-primary" disabled>
+                Analizar apuntes ✨
+            </button>
+
+            <p id="upload-error" class="error-msg hidden"></p>
+        </div>
+    </div>
+</section>
+
+<!-- PANTALLA 2: PROCESANDO -->
+<section id="screen-processing" class="screen">
+    <div class="container centered">
+        <div class="card centered">
+            <div class="spinner"></div>
+            <h2>Analizando tus apuntes...</h2>
+            <p class="subtitle">La IA está leyendo tu imagen y generando tu material de estudio</p>
+            <div class="progress-steps">
+                <div class="step active" id="step-1">📤 Imagen subida</div>
+                <div class="step" id="step-2">🧠 Procesando con IA</div>
+                <div class="step" id="step-3">✅ Material listo</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- PANTALLA 3: ESTUDIAR -->
+<section id="screen-study" class="screen">
+    <div class="container">
+        <div class="study-header">
+            <button id="btn-back" class="btn-back">&#8592; Subir otro apunte</button>
+            <h2 class="study-title">Tu material de estudio</h2>
+        </div>
+
+        <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="progress"></div>
+        </div>
+
+        <div class="fun-fact">
+            <div class="fun-fact-icon">&#128161;</div>
+            <div>
+                <div class="fun-fact-label">Dato curioso</div>
+                <div class="fun-fact-text" id="fun-fact-text"></div>
+            </div>
+        </div>
+
+        <div class="section-label"><span>&#127183;</span> Flashcards</div>
+
+        <div class="flashcard-scene" id="flashcard-scene">
+            <div class="flashcard-body" id="fc-body">
+                <div class="fc-face fc-front">
+                    <div class="fc-front-tag">Pregunta</div>
+                    <div class="fc-question" id="fc-question"></div>
+                    <div class="fc-hint">Toca para ver la respuesta</div>
+                </div>
+                <div class="fc-face fc-back">
+                    <div class="fc-answer" id="fc-answer"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="fc-nav">
+            <div class="fc-dots" id="fc-dots"></div>
+            <div class="fc-counter" id="fc-counter"></div>
+            <div class="nav-btns">
+                <button class="btn-nav btn-nav-sec" id="btn-prev">&#8592; Anterior</button>
+                <button class="btn-nav btn-nav-pri" id="btn-next">Siguiente &#8594;</button>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="section-label"><span>&#129513;</span> Quiz</div>
+        <div id="quiz-container"></div>
+
+        <div class="result-card" id="result-card" style="display:none">
+            <div class="result-score" id="result-score"></div>
+            <div class="result-label">respuestas correctas</div>
+            <button class="btn-retry" id="btn-retry-quiz">Reintentar quiz</button>
+        </div>
+    </div>
+</section>
+
+<script src="js/api.js"></script>
+<script src="js/upload.js"></script>
+<script src="js/polling.js"></script>
+<script src="js/study.js"></script>
+</body>
+</html>

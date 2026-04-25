@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: cognitive-service
+  cloud:
+    azure:
+      storage:
+        blob:
+          connection-string: ${AZURE_STORAGE_CONNECTION_STRING}
+  kafka:
+    # bootstrap servers es el servidor de Kafka, localhost:9092 es la dirección por defecto
+    bootstrap-servers: localhost:9092
+    consumer:
+      # el group-id es el identificador del consumer group, kakfa usa esto para gestionar el offset , osea recordar hasta donde llegó a leer del tópico
+      # si hay 2 instancias del cognitive-service con el mismo group-id, entonces kafka repartirá los mensajes entre las 2 instancias
+      # si tuvieran distintto group-id, ambas recibirían todos los mensajes
+      group-id: cognitive-group-2
+      auto-offset-reset: earliest # Para que lea mensajes que ya estaban en el tópico cuando un consumer group arranca y no tiene offset guardado, empieza desde el mensaje más antiguo del tópico.
+
+      # La key que llega son los bytes de un String "juan123", el StringDeserializer los convierte de vuelta a String. Simétrico al StringSerializer del ingestion-service.
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      # Los bytes del value se convierten de vuelta a un objeto Java, mas detalle en el KafkaConsumerConfig
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+    producer:
+      # el Key es un String , por lo que primero con el StringSerializer lo convertira en bytes que viajaran por el topic
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      # el Value es un objeto Java, por lo que primero con el JsonSerializer lo convertira en un Json string y luego lo convertira a bytes que viajaran por el topic
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+
+azure:
+  storage:
+    connection-string: ${AZURE_STORAGE_CONNECTION_STRING}
+    container-name: student-notes
+
+openai:
+  api-key: ${OPENAI_API_KEY}
+
+logging:
+  level:
+    org.springframework.kafka: DEBUG
+    org.apache.kafka: WARN
